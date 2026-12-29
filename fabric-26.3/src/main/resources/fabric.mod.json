@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "netherpath",
+  "version": "${version}",
+  "name": "NetherPath",
+  "description": "Click a few points, see a Nether path right in the world, press build. Bridges over lava, tunnels through netherrack, ruins and fungi beside it. Everything is normal blocks.",
+  "authors": ["NetherPath"],
+  "license": "MIT",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["net.netherpath.NetherPath"],
+    "client": ["net.netherpath.client.NetherPathClient"]
+  },
+  "depends": {
+    "fabricloader": ">=0.19.0",
+    "java": ">=25",
+    "minecraft": "~26.3",
+    "fabric-api": "*"
+  }
+}
