@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "minecraft:blaze_rod",
+    "minecraft:netherrack",
+    "minecraft:gold_ingot"
+  ],
+  "result": {
+    "id": "netherpath:nether_wand",
+    "count": 1
+  }
+}

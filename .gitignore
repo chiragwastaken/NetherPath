@@ -1,0 +1,16 @@
+# Reference mods and local builds (JARs ship as GitHub Releases)
+/*.jar
+!**/gradle/wrapper/gradle-wrapper.jar
+**/build/
+**/.gradle/
+**/run/
+**/out/
+**/target/
+
+# Run-time test servers
+_test/
+
+# IDE
+.idea/
+*.iml
+.vscode/
