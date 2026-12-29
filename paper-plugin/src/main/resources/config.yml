@@ -1,0 +1,5 @@
+# NetherPath server plugin
+holograms: true
+preview-particles: true
+# Ticks between the roll waves while a path is building (1 = smooth and quick)
+step-ticks: 1

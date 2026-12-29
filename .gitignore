@@ -14,3 +14,9 @@ _test/
 .idea/
 *.iml
 .vscode/
+
+# Server run logs
+**/logs/
+**/crash-reports/
+**/world/
+

@@ -1,0 +1,17 @@
+name: NetherPath
+version: '${version}'
+main: net.netherpath.plugin.NetherPathPlugin
+api-version: '1.20'
+description: "Draw a Nether path in game: bridges over lava, tunnels, ruins and fungi, styles, hologram preview and undo."
+author: NetherPath
+commands:
+  netherpath:
+    description: NetherPath main command
+    usage: /netherpath help
+    aliases: [npath]
+    permission: netherpath.use
+    permission-message: You do not have permission to use NetherPath.
+permissions:
+  netherpath.use:
+    description: Use NetherPath commands, the Nether Wand and the menu
+    default: op

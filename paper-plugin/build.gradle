@@ -1,0 +1,52 @@
+plugins {
+	id 'java'
+}
+
+version = project.version
+group = project.group
+
+repositories {
+	mavenCentral()
+	maven {
+		name = 'papermc'
+		url = 'https://repo.papermc.io/repository/maven-public/'
+	}
+}
+
+dependencies {
+	compileOnly 'io.papermc.paper:paper-api:1.20.1-R0.1-SNAPSHOT'
+	testImplementation 'io.papermc.paper:paper-api:1.20.1-R0.1-SNAPSHOT'
+	testImplementation 'org.junit.jupiter:junit-jupiter:5.11.4'
+	testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+java {
+	sourceCompatibility = JavaVersion.VERSION_17
+	targetCompatibility = JavaVersion.VERSION_17
+}
+
+tasks.withType(JavaCompile).configureEach {
+	options.release = 17
+	options.encoding = 'UTF-8'
+}
+
+processResources {
+	def pluginVersion = project.version
+	inputs.property 'version', pluginVersion
+	filesMatching('plugin.yml') {
+		expand 'version': pluginVersion
+	}
+}
+
+tasks.named('jar') {
+	archiveBaseName = 'NetherPath-Plugin'
+	archiveVersion = project.version
+}
+
+tasks.named('test') {
+	useJUnitPlatform()
+	testLogging {
+		events 'passed', 'failed', 'skipped'
+		exceptionFormat 'full'
+	}
+}

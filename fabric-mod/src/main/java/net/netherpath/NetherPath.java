@@ -18,6 +18,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Item.Properties;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Rarity;
+import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -45,6 +46,12 @@ public final class NetherPath implements ModInitializer {
 
             @Override
             public InteractionResult use(Level level, Player player, InteractionHand hand) {
+               // Keep right-clicks for path points instead of using the air.
+               return InteractionResult.SUCCESS;
+            }
+
+            @Override
+            public InteractionResult useOn(UseOnContext context) {
                // Keep right-clicks for path points instead of opening doors or chests.
                return InteractionResult.SUCCESS;
             }

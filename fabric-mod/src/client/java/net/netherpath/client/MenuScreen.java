@@ -137,9 +137,6 @@ public final class MenuScreen extends Screen {
       if (Draft.tooLong) {
          return "Too long: build it in parts";
       }
-      if (Draft.points.size() >= 2 && Draft.line == null && Draft.plan == null) {
-         return "BUILD PATH";
-      }
       return "BUILD PATH";
    }
 

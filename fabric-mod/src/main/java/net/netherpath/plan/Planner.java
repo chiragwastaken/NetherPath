@@ -43,6 +43,13 @@ public final class Planner {
       Blocks.WARPED_PLANKS, Blocks.WARPED_PLANKS, Blocks.CRIMSON_PLANKS, Blocks.WARPED_PLANKS
    );
    private static final int[][] SIDES = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
+   /** Blocks that occur naturally in the Nether, so they never count as an already-built path. */
+   private static final java.util.Set<Block> NATURAL = java.util.Set.of(
+      Blocks.NETHERRACK, Blocks.SOUL_SOIL, Blocks.SOUL_SAND, Blocks.CRIMSON_NYLIUM, Blocks.WARPED_NYLIUM,
+      Blocks.BASALT, Blocks.SMOOTH_BASALT, Blocks.POLISHED_BASALT, Blocks.BLACKSTONE, Blocks.GILDED_BLACKSTONE,
+      Blocks.OBSIDIAN, Blocks.BONE_BLOCK, Blocks.NETHER_QUARTZ_ORE, Blocks.NETHER_GOLD_ORE, Blocks.ANCIENT_DEBRIS,
+      Blocks.MAGMA_BLOCK, Blocks.GLOWSTONE, Blocks.NETHER_WART_BLOCK, Blocks.WARPED_WART_BLOCK
+   );
 
    private final BlockGetter level;
    private final Spine sp;
@@ -70,7 +77,7 @@ public final class Planner {
       this.st = Style.get(set.style());
       this.seed = set.seed();
       this.minY = level.getMinY();
-      this.maxY = level.getMaxY();
+      this.maxY = level.getMaxY() - 1;
       this.h = new int[sp.n];
       this.bridge = new boolean[sp.n];
       this.px = new double[sp.n];
@@ -443,23 +450,42 @@ public final class Planner {
          Row cur = this.rows[i];
          List<Cell> copy = new ArrayList<>(cur.cells);
          for (Cell c : copy) {
-            boolean ok = false;
+            boolean side = false;
+            Cell best = null;
+            int bestD = Integer.MAX_VALUE;
             for (Cell p : prev.cells) {
                int dx = Math.abs(p.x - c.x);
                int dz = Math.abs(p.z - c.z);
                if (dx + dz <= 1) {
-                  ok = true;
+                  side = true;
                   break;
                }
+               int man = dx + dz;
+               if (man < bestD) {
+                  bestD = man;
+                  best = p;
+               }
             }
-            if (ok) {
+            if (side || best == null) {
                continue;
             }
-            for (Cell p : prev.cells) {
-               if (Math.abs(p.x - c.x) == 1 && Math.abs(p.z - c.z) == 1) {
-                  cur.add(c.x, p.z, c.t);
-                  cur.add(p.x, c.z, c.t);
-                  break;
+            if (Math.abs(best.x - c.x) <= 1 && Math.abs(best.z - c.z) <= 1) {
+               // diagonal neighbours: add both corners so the join is a proper side step
+               cur.add(c.x, best.z, c.t);
+               cur.add(best.x, c.z, c.t);
+            } else {
+               // wide diagonal rows can be two blocks apart: add the cells in between
+               int x = best.x;
+               int z = best.z;
+               while (x != c.x || z != c.z) {
+                  if (x != c.x && (z == c.z || Math.abs(c.x - x) >= Math.abs(c.z - z))) {
+                     x += Integer.signum(c.x - x);
+                  } else {
+                     z += Integer.signum(c.z - z);
+                  }
+                  if (x != c.x || z != c.z) {
+                     cur.add(x, z, c.t);
+                  }
                }
             }
          }
@@ -582,6 +608,9 @@ public final class Planner {
             continue;
          }
          for (Cell c : row.cells) {
+            if (this.set.join() && existingPath(this.real(c.x, hh, c.z).getBlock())) {
+               continue; // a built path is already here: leave it alone
+            }
             BlockState floor;
             if (stair[i] != null) {
                floor = stairState(this.stairBlock(row.bridge), stair[i]);
@@ -620,6 +649,29 @@ public final class Planner {
       }
    }
 
+   /** Built path blocks of any style (never natural Nether blocks) so crossing paths can join instead of overwrite. */
+   private static boolean existingPath(Block b) {
+      if (NATURAL.contains(b)) {
+         return false;
+      }
+      for (Style other : Style.ALL.values()) {
+         if (b == other.stair()) {
+            return true;
+         }
+         for (Style.Mix m : other.floor()) {
+            if (m.block() == b) {
+               return true;
+            }
+         }
+         for (Block d : other.bridgeDeck()) {
+            if (d == b) {
+               return true;
+            }
+         }
+      }
+      return false;
+   }
+
    private void placePillars() {
       int n = this.sp.n;
       int i = 0;
@@ -642,7 +694,7 @@ public final class Planner {
             for (Cell c : row.cells) {
                int bottom = Math.max(this.minY + 1, row.h - 48);
                for (int y = row.h - 1; y >= bottom; y--) {
-                  BlockState s = this.virtual(c.x, y, c.z);
+                  BlockState s = this.real(c.x, y, c.z);
                   if (ground(s)) {
                      break;
                   }

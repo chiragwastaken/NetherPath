@@ -67,7 +67,7 @@ public final class NetherPathClient implements ClientModInitializer {
                Draft.use();
             }
          }
-         Draft.tick(mc, holding() && !screen);
+         Draft.tick(mc, holding()); // keep the preview and ghost visible behind the open menu
       });
 
       ClientPreAttackCallback.EVENT.register((mc, player, clicks) -> {
